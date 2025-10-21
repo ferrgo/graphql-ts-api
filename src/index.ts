@@ -15,14 +15,14 @@ type Query {
 }
 `;
 
-interface User {
+export interface User {
   id: string;
   name: string;
   email: string;
   age?: number;
 }
 
-const users: User[] = [
+export const users: User[] = [
   { id: "1", name: "First", email: "first@mail", age: 35 },
   { id: "2", name: "Second", email: "second@mail", age: 45 },
   { id: "3", name: "Third", email: "third@mail", age: 25 },
@@ -31,17 +31,24 @@ const users: User[] = [
 
 const resolvers = {
   Query: {
-    getUser: () => users[0],
-    listUsers: () => users,
+    getUser: (_: unknown, args: { id: string }): User | undefined => {
+      return users.find((user) => user.id === args.id);
+    },
+    listUsers: (_: unknown, args: { limit?: number }): User[] => {
+      if (args.limit !== undefined) {
+        return users.slice(0, args.limit);
+      }
+      return users;
+    },
   },
 };
 
-const srv = new ApolloServer({ typeDefs: graphQlSchema, resolvers });
+export const srv = new ApolloServer({ typeDefs: graphQlSchema, resolvers });
 
-console.log(graphQlSchema);
+console.debug({ log: "Debug schema definition", graphQlSchema });
 
 const { url } = await startStandaloneServer(srv, {
   listen: { port: 4000 },
 });
 
-console.log(`🚀  Server ready at: ${url}`);
+console.info(`🚀  Server ready at: ${url}`);

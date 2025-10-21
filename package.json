@@ -7,7 +7,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node ./dist/src/index.js",
-    "test": "vitest"
+    "start:dev": "npm run build && node ./dist/src/index.js",
+    "test": "vitest",
+    "test:unit:watch": "vitest --watch"
   },
   "author": "",
   "license": "ISC",
